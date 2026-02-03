@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>WhatsApp AI | Premium Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #050505;
+            --bg-sidebar: #0a0a0a;
+            --bg-card: #111111;
+            --accent: #00ff88;
+            /* Neon Mint */
+            --accent-glow: rgba(0, 255, 136, 0.15);
+            --text-primary: #ffffff;
+            --text-dim: #888888;
+            --border: #1a1a1a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, sans-serif;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- Sidebar Style --- */
+        #sidebar {
+            width: 350px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-btn {
+            flex: 1;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-btn.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        #contact-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .contact-item {
+            padding: 20px 25px;
+            margin: 5px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid transparent;
+        }
+
+        .contact-item:hover {
+            background: var(--bg-card);
+        }
+
+        .contact-item.active {
+            background: var(--bg-card);
+            border-color: var(--accent);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .contact-item .phone {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        /* --- Main Content --- */
+        #main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .chat-header {
+            padding: 25px 40px;
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #chat-window {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: radial-gradient(circle at top right, #0a0a0a, #050505);
+        }
+
+        /* --- Modern Bubbles --- */
+        .bubble {
+            max-width: 65%;
+            padding: 14px 20px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bubble.me {
+            align-self: flex-end;
+            background: var(--accent);
+            color: #000;
+            border-bottom-right-radius: 4px;
+            font-weight: 500;
+        }
+
+        .bubble.them {
+            align-self: flex-start;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .bubble.bot {
+            align-self: flex-end;
+            background: #111;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            border-bottom-right-radius: 4px;
+        }
+
+        .sender-tag {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            opacity: 0.5;
+            margin-bottom: 4px;
+        }
+
+        /* --- Footer --- */
+        .chat-footer {
+            padding: 30px 40px;
+            background: var(--bg-main);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        #msg-input {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 15px 25px;
+            border-radius: 15px;
+            color: white;
+            resize: none;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        #msg-input:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-save {
+            background: var(--accent);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-save:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        /* --- Settings --- */
+        .settings-card {
+            max-width: 600px;
+            margin: 50px auto;
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .settings-card input,
+        .settings-card textarea {
+            width: 100%;
+            padding: 12px;
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: white;
+            margin: 10px 0 20px 0;
+        }
+
+        .status-badge {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--accent);
+            color: black;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-weight: 600;
+            z-index: 1000;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="qr-overlay"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; flex-direction:column; align-items:center; justify-content:center;">
+        <h2 style="color:var(--accent); margin-bottom:20px;">Scan to Link WhatsApp</h2>
+        <div id="qr-container" style="background:white; padding:20px; border-radius:15px;">
+            <img id="qr-img" src="" alt="QR Code">
+        </div>
+        <p style="margin-top:20px; color:var(--text-dim);">Open WhatsApp > Linked Devices > Link a Device</p>
+    </div>
+    <div id="sidebar">
+        <div class="sidebar-header">
+            <button class="nav-btn active" id="btn-chats" onclick="showTab('chat-view')">CHATS</button>
+            <button class="nav-btn" id="btn-sets" onclick="showTab('settings-view')">SETTINGS</button>
+        </div>
+        <div id="contact-list"></div>
+    </div>
+
+    <div id="main">
+        <div id="chat-view" style="display: flex; flex-direction: column; height: 100%;">
+            <div class="chat-header">
+                <div>
+                    <span id="active-user-title" style="font-size: 1.2rem; font-weight: 700; display: block;">Select a
+                        conversation</span>
+                    <span style="font-size: 0.7rem; color: var(--text-dim);">WhatsApp AI Active</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <span style="font-size: 0.7rem; color: var(--text-dim); letter-spacing: 1px;">AI BOT</span>
+                    <div id="bot-toggle" class="status-badge" onclick="toggleBot()" style="background: #222;">OFF</div>
+                </div>
+            </div>
+
+            <div id="chat-window"></div>
+
+            <div class="chat-footer">
+                <textarea id="msg-input" placeholder="Type your message..." rows="1"></textarea>
+                <button class="btn-save" onclick="sendMessage()">SEND</button>
+            </div>
+        </div>
+
+        <div id="settings-view" style="display: none; overflow-y: auto;">
+            <div class="settings-card">
+                <h2 style="margin-bottom: 30px; letter-spacing: -1px;">Configuration</h2>
+                <label style="color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase;">Business
+                    Name</label>
+                <input type="text" id="set-name">
+                <label style="color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase;">AI Behavioral
+                    Rules</label>
+                <textarea id="set-behavior" rows="4"></textarea>
+                <label style="color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase;">Pricing
+                    Details</label>
+                <input type="text" id="set-pricing">
+                <button class="btn-save" style="width: 100%;" onclick="saveSettings()">SAVE CONFIGURATION</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="msgPopup" class="popup"></div>
+
+    <script>
+        const BASE_URL = "https://water-teach-frontier-cod.trycloudflare.com";
+        const WS_URL = "wss://water-teach-frontier-cod.trycloudflare.com/ws";
+
+        let botEnabled = false;
+        let activeContact = null;
+        let allMessages = [];
+        let lastRenderedQR = null;
+
+        // Initialize WebSocket
+        // 1. WebSocket logic update
+        function setupWebSocket() {
+            const socket = new WebSocket(WS_URL);
+
+            socket.onopen = () => {
+                console.log("Connected to WebSocket");
+                // Keep-alive ping every 30 seconds to prevent Cloudflare timeout
+                setInterval(() => {
+                    if (socket.readyState === WebSocket.OPEN) socket.send("ping");
+                }, 30000);
+            };
+
+            socket.onmessage = (event) => {
+                // Ignore pings
+                if (event.data === "pong") return;
+
+                const data = JSON.parse(event.data);
+                console.log("Real-time Message Received:", data);
+
+                if (data.type === 'new_message') {
+                    const newMsg = {
+                        sender: data.sender,
+                        text: data.text,
+                        receiver: data.receiver || null
+                    };
+
+                    // Push to memory
+                    allMessages.push(newMsg);
+
+                    // Re-run the sidebar logic to ensure the contact exists/is at the top
+                    updateSidebarOnly();
+
+                    // Check if we are currently looking at this person
+                    const isRelevant = (data.sender === activeContact || data.receiver === activeContact);
+
+                    if (isRelevant) {
+                        appendSingleBubble(newMsg);
+                    } else {
+                        showPopup(`📩 New from ${data.sender}`);
+                    }
+                }
+            };
+
+            socket.onclose = () => {
+                console.log("WebSocket disconnected. Reconnecting in 3s...");
+                setTimeout(setupWebSocket, 3000);
+            };
+        }
+
+        // Call this once
+        setupWebSocket();
+        // 2. Logic Flow: Status -> QR Fetch -> Render
+        async function checkSystemState() {
+            try {
+                const res = await fetch(`${BASE_URL}/status`);
+                const status = await res.json();
+
+                if (status.connected) {
+                    hideQROverlay();
+                    // If we have no messages loaded yet, load them
+                    if (allMessages.length === 0) loadHistory();
+                } else {
+                    fetchQRString();
+                }
+            } catch (e) { console.log("Waiting for backend..."); }
+        }
+        async function fetchQRString() {
+            try {
+                const res = await fetch(` https://water-teach-frontier-cod.trycloudflare.com/qr`);
+                const data = await res.json();
+
+                if (data.qr && data.qr !== lastRenderedQR) {
+                    lastRenderedQR = data.qr;
+                    renderQRCode(data.qr);
+                }
+            } catch (e) {
+                console.error("Failed to fetch QR string");
+            }
+        }
+
+        function renderQRCode(rawString) {
+            const overlay = document.getElementById('qr-overlay');
+            const container = document.getElementById('qr-container');
+
+            overlay.style.display = 'flex';
+            container.innerHTML = ""; // Clear existing QR
+
+            new QRCode(container, {
+                text: rawString,
+                width: 256,
+                height: 256,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function hideQROverlay() {
+            document.getElementById('qr-overlay').style.display = 'none';
+        }
+
+        // 3. UI Helpers
+        function appendSingleBubble(m) {
+            const window = document.getElementById('chat-window');
+            if (!window) return;
+
+            const bubble = document.createElement('div');
+
+            // Normalize type detection
+            let type = 'them';
+            if (m.sender === 'Me') type = 'me';
+            if (m.sender === 'AI Bot' || m.sender.toLowerCase().includes('bot')) type = 'bot';
+
+            bubble.className = `bubble ${type}`;
+            bubble.innerHTML = `<div class="sender-tag">${m.sender}</div>${m.text}`;
+
+            window.appendChild(bubble);
+
+            // Smooth scroll to bottom
+            window.scrollTo({
+                top: window.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        function updateSidebarOnly() {
+            const list = document.getElementById('contact-list');
+            const contacts = [...new Set(allMessages.map(m =>
+                (m.sender !== 'Me' && m.sender !== 'AI Bot') ? m.sender : m.receiver
+            ))].filter(c => c && c !== 'Me' && c !== 'AI Bot');
+
+            list.innerHTML = "";
+            contacts.forEach(number => {
+                const div = document.createElement('div');
+                div.className = `contact-item ${activeContact === number ? 'active' : ''}`;
+                div.innerHTML = `<div class="phone">${number}</div>`;
+                div.onclick = () => {
+                    if (activeContact === number) return;
+                    activeContact = number;
+                    document.getElementById('active-user-title').innerText = number;
+                    updateSidebarOnly();
+                    renderChat();
+                };
+                list.appendChild(div);
+            });
+        }
+
+        function renderChat() {
+            const window = document.getElementById('chat-window');
+            window.innerHTML = "";
+            if (!activeContact) return;
+
+            allMessages.filter(m =>
+                m.sender === activeContact ||
+                (m.sender === 'Me' && m.receiver === activeContact) ||
+                (m.sender === 'AI Bot' && m.receiver === activeContact)
+            ).forEach(m => {
+                const bubble = document.createElement('div');
+                let type = (m.sender === 'Me') ? 'me' : (m.sender === 'AI Bot' ? 'bot' : 'them');
+                bubble.className = `bubble ${type}`;
+                bubble.innerHTML = `<div class="sender-tag">${m.sender}</div>${m.text}`;
+                window.appendChild(bubble);
+            });
+            window.scrollTop = window.scrollHeight;
+        }
+        async function sendMessage() {
+            const input = document.getElementById('msg-input');
+            const text = input.value.trim();
+            if (!activeContact || !text) return;
+            try {
+                const res = await fetch(' https://water-teach-frontier-cod.trycloudflare.com/send_text', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ jid: activeContact, text: text })
+                });
+                if (res.ok) input.value = "";
+            } catch (e) { showPopup("❌ Failed to send"); }
+        }
+
+        function showTab(tabId) {
+            document.getElementById('chat-view').style.display = tabId === 'chat-view' ? 'flex' : 'none';
+            document.getElementById('settings-view').style.display = tabId === 'settings-view' ? 'block' : 'none';
+            document.getElementById('btn-chats').classList.toggle('active', tabId === 'chat-view');
+            document.getElementById('btn-sets').classList.toggle('active', tabId === 'settings-view');
+            if (tabId === 'settings-view') loadSettings();
+        }
+
+        async function toggleBot() {
+            botEnabled = !botEnabled;
+            const res = await fetch(' https://water-teach-frontier-cod.trycloudflare.com/toggle_bot', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled: botEnabled })
+            });
+            if (res.ok) updateBotUI();
+        }
+
+        function updateBotUI() {
+            const el = document.getElementById('bot-toggle');
+            el.innerText = botEnabled ? "ACTIVE" : "OFF";
+            el.style.background = botEnabled ? "var(--accent)" : "#222";
+            el.style.color = botEnabled ? "black" : "white";
+        }
+
+        async function loadHistory() {
+            try {
+                const res = await fetch(`${BASE_URL}/get_messages`);
+                if (!res.ok) throw new Error("Server response not OK");
+                const data = await res.json();
+
+                // Update global variable and refresh UI
+                allMessages = data;
+                console.log("History loaded:", allMessages.length, "messages");
+
+                updateSidebarOnly();
+                if (activeContact) renderChat();
+            } catch (e) {
+                console.error("Failed to load history:", e);
+            }
+        }
+
+        async function loadSettings() {
+            const res = await fetch(' https://water-teach-frontier-cod.trycloudflare.com/settings');
+            const data = await res.json();
+            document.getElementById('set-name').value = data.business_name || "";
+            document.getElementById('set-behavior').value = data.ai_behavior || "";
+            document.getElementById('set-pricing').value = data.pricing || "";
+            botEnabled = !!data.bot_enabled;
+            updateBotUI();
+        }
+
+        async function saveSettings() {
+            const payload = {
+                business_name: document.getElementById('set-name').value,
+                ai_behavior: document.getElementById('set-behavior').value,
+                pricing: document.getElementById('set-pricing').value
+            };
+            await fetch(' https://water-teach-frontier-cod.trycloudflare.com/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            showPopup("✅ Settings Synchronized");
+        }
+
+        function showPopup(msg) {
+            const p = document.getElementById('msgPopup');
+            p.innerText = msg;
+            p.style.display = 'block';
+            setTimeout(() => p.style.display = 'none', 3000);
+        }
+
+        // 4. Initial Load and Polling
+        window.onload = async () => {
+            // 1. Initial State Check
+            await checkSystemState();
+
+            // 2. Immediate History Load (If already authorized)
+            try {
+                const res = await fetch(`${BASE_URL}/status`);
+                const status = await res.json();
+                if (status.connected) {
+                    console.log("System connected, loading data...");
+                    loadHistory();
+                    loadSettings();
+                }
+            } catch (e) {
+                console.log("Backend not ready yet.");
+            }
+
+            // 3. Keep polling for QR or state changes
+            setInterval(checkSystemState, 3000);
+        };
+    </script>
+</body>
+
+</html>
